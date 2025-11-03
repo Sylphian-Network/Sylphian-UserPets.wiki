@@ -1,10 +1,6 @@
-This add-on comes with four duel algorithms that determine the winner of a pet duel by default:
-- [Default Algorithm](Service/DuelAlgorithms/DefaultAlgorithm.php)
-- [Care Based Algorithm](Service/DuelAlgorithms/CareBasedAlgorithm.php)
-- [Exp Based Algorithm](Service/DuelAlgorithms/ExpBasedAlgorithm.php)
-- [Weighted Algorithm](Service/DuelAlgorithms/WeightedAlgorithm.php)
+The **Sylphian/UserPets** add-on comes with four duel algorithms by default that determine the winner of a pet duel.  
+Each algorithm implements `DuelAlgorithmInterface` and must define:
 
-Each algorithm implements the DuelAlgorithmInterface and must define:
 ```php
 public function calculateWinner(array $petA, array $petB): array;
 ```
@@ -15,16 +11,24 @@ public function calculateWinner(array $petA, array $petB): array;
 - Returns
   - The winning pet’s data as an array
 
-## Custom Bits
+## Currently available algorithms
 
-### Creating a Custom Algorithm (in another add-on)
-Other add-ons can easily extend this system by defining their own algorithm classes.
-To do this, create the following directory structure inside your own add-on:
+| Algorithm          | Description                                                                                                  | Source                                                                                                                                    |
+|--------------------|--------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------|
+| DefaultAlgorithm   | Simple 50/50 chance, ignores all pet stats.                                                                  | [DefaultAlgorithm.php](https://github.com/Sylphian-Network/Sylphian-UserPets/blob/master/Service/DuelAlgorithms/DefaultAlgorithm.php)     |
+| CareBasedAlgorithm | Winner is more likely the pet with higher happiness and lower hunger/sleepiness stats.                       | [CareBasedAlgorithm.php](https://github.com/Sylphian-Network/Sylphian-UserPets/blob/master/Service/DuelAlgorithms/CareBasedAlgorithm.php) |
+| ExpBasedAlgorithm  | Weighted probability using level, experience, and care stats. Higher experience increases chances.           | [ExpBasedAlgorithm.php](https://github.com/Sylphian-Network/Sylphian-UserPets/blob/master/Service/DuelAlgorithms/ExpBasedAlgorithm.php)   |
+| WeightedAlgorithm  | Weighted probability based on level and care stats. Higher-level pets with better care stats win more often. | [WeightedAlgorithm.php](https://github.com/Sylphian-Network/Sylphian-UserPets/blob/master/Service/DuelAlgorithms/WeightedAlgorithm.php)   |
+
+## Creating a Custom Algorithm
+You can extend the duel system by defining your own algorithm class in another add-on:
+
+### Directory Structure
 ```
 src/addons/Vendor/Addon/Sylphian/UserPets/Service/DuelAlgorithms/
 ```
 
-Then create a PHP file, for example `NewAlgorithm.php:`
+### Example: CheatAlgorithm.php
 ```php
 <?php
 
