@@ -1,4 +1,4 @@
-The UserPets add-on includes multiple duel algorithms by default. 
+The UserPets add-on includes multiple duel algorithms by default.
 
 | Key     | Label           | Description                                                                                                  | Class                                                                                                                          |
 |---------|-----------------|--------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------|
@@ -9,8 +9,25 @@ The UserPets add-on includes multiple duel algorithms by default.
 
 If none of these are to your liking, or you would like to write your algorithm, heres how you do so.
 
-## Creating a leaderboard inside Sylphian/UserPets
-> This needs to be added.
+## Creating a duel algorithm inside Sylphian/UserPets
+If you want to add a custom algorithm directly inside the add-on:
+
+### Step 1: Create your PHP class under:
+```php
+src/addons/Sylphian/UserPets/Duel/Algorithms/
+```
+
+### Step 2: Register it in AlgorithmRegistry.php:
+```php
+$algorithms = [
+    new DefaultAlgorithm(),
+    new CareBasedAlgorithm(),
+    new ExpBasedAlgorithm(),
+    new WeightedAlgorithm(),
+    // Add your custom algorithm here
+    new NewAlgorithm(),
+];
+```
 
 ## Creating a duel algorithm using a separate add-on
 This is super easy to do, all you need to have is another add-on you can add an event listener to, and an algorithm.
