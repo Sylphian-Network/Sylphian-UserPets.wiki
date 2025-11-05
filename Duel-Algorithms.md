@@ -1,46 +1,110 @@
-The **Sylphian/UserPets** add-on comes with four duel algorithms by default that determine the winner of a pet duel.  
-Each algorithm implements `DuelAlgorithmInterface` and must define:
+The UserPets add-on includes multiple duel algorithms by default. 
 
-```php
-public function calculateWinner(array $petA, array $petB): array;
-```
+| Key     | Label           | Description                                                                                                  | Class                                                                                                                          |
+|---------|-----------------|--------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------|
+| default | Default (50/50) | Simple 50/50 chance, ignores all pet stats.                                                                  | [DefaultAlgorithm](https://github.com/Sylphian-Network/Sylphian-UserPets/blob/master/Duel/Algorithms/DefaultAlgorithm.php)     |
+| care    | Care-based      | Winner more likely the pet with higher happiness and lower hunger/sleepiness stats.                          | [CareBasedAlgorithm](https://github.com/Sylphian-Network/Sylphian-UserPets/blob/master/Duel/Algorithms/CareBasedAlgorithm.php) |
+| exp     | Exp-based       | Weighted using level, experience, and care stats; higher experience increases chances.                       | [ExpBasedAlgorithm](https://github.com/Sylphian-Network/Sylphian-UserPets/blob/master/Duel/Algorithms/ExpBasedAlgorithm.php)   |
+| weight  | Weighted        | Weighted probability based on level and care stats. Higher-level pets with better care stats win more often. | [WeightedAlgorithm](https://github.com/Sylphian-Network/Sylphian-UserPets/blob/master/Duel/Algorithms/WeightedAlgorithm.php)   |
 
-- Parameters
-  - `$petA`: The first pet’s data as an array
-  - `$petB`: The second pet’s data as an array
-- Returns
-  - The winning pet’s data as an array
+If none of these are to your liking, or you would like to write your algorithm, heres how you do so.
 
-## Currently available algorithms
+## Creating a leaderboard inside Sylphian/UserPets
+> This needs to be added.
 
-| Algorithm          | Description                                                                                                  | Source                                                                                                                                    |
-|--------------------|--------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------|
-| DefaultAlgorithm   | Simple 50/50 chance, ignores all pet stats.                                                                  | [DefaultAlgorithm.php](https://github.com/Sylphian-Network/Sylphian-UserPets/blob/master/Service/DuelAlgorithms/DefaultAlgorithm.php)     |
-| CareBasedAlgorithm | Winner is more likely the pet with higher happiness and lower hunger/sleepiness stats.                       | [CareBasedAlgorithm.php](https://github.com/Sylphian-Network/Sylphian-UserPets/blob/master/Service/DuelAlgorithms/CareBasedAlgorithm.php) |
-| ExpBasedAlgorithm  | Weighted probability using level, experience, and care stats. Higher experience increases chances.           | [ExpBasedAlgorithm.php](https://github.com/Sylphian-Network/Sylphian-UserPets/blob/master/Service/DuelAlgorithms/ExpBasedAlgorithm.php)   |
-| WeightedAlgorithm  | Weighted probability based on level and care stats. Higher-level pets with better care stats win more often. | [WeightedAlgorithm.php](https://github.com/Sylphian-Network/Sylphian-UserPets/blob/master/Service/DuelAlgorithms/WeightedAlgorithm.php)   |
+## Creating a duel algorithm using a separate add-on
+This is super easy to do, all you need to have is another add-on you can add an event listener to, and an algorithm.
 
-## Creating a Custom Algorithm
-You can extend the duel system by defining your own algorithm class in another add-on:
+### Step 1: Create a algorithm
 
-### Directory Structure
-```
-src/addons/Vendor/Addon/Sylphian/UserPets/Service/DuelAlgorithms/
-```
-
-### Example: CheatAlgorithm.php
+#### Basic algorithm
+This here is an example of a basic algorithm. All it does is take $petB and determines it as the winner.
 ```php
 <?php
 
-namespace Vendor\Addon\Sylphian\UserPets\Service\DuelAlgorithms;
+namespace Vendor\Addon\Duel\Algorithms;
 
-use Sylphian\UserPets\Service\DuelAlgorithms\DuelAlgorithmInterface;
+use Sylphian\UserPets\Duel\Algorithms\DuelAlgorithmInterface;
 
 class CheatAlgorithm implements DuelAlgorithmInterface
 {
+    public function getKey(): string
+    {
+        return 'cheat';
+    }
+    public function getLabel(): string
+    {
+        return 'Cheat Algorithm';
+    }
+
     public function calculateWinner(array $petA, array $petB): array
     {
-        return $petA; // petA always wins
+        return $petB;
     }
 }
 ```
+
+#### More advanced algorithm
+Here you can add your more complex algorithm logic, e.g., based on pet stats:
+```php
+<?php
+
+namespace Vendor\Addon\Duel\Algorithms;
+
+use Sylphian\UserPets\Duel\Algorithms\DuelAlgorithmInterface;
+
+class StatBasedAlgorithm implements DuelAlgorithmInterface
+{
+    public function getKey(): string
+    {
+        return 'stat_based';
+    }
+
+    public function getLabel(): string
+    {
+        return 'Stat-Based Algorithm';
+    }
+
+    public function calculateWinner(array $petA, array $petB): array
+    {
+        // Example logic: winner is pet with higher level + happiness score
+        $scoreA = ($petA['level'] ?? 0) + ($petA['happiness'] ?? 0);
+        $scoreB = ($petB['level'] ?? 0) + ($petB['happiness'] ?? 0);
+
+        return ($scoreA >= $scoreB) ? $petA : $petB;
+    }
+}
+```
+
+#### Pet stats
+- `$petX['level']`
+- `$petX['experience']`
+- `$petX['happiness']`
+- `$petX['hunger']`
+- `$petX['sleepiness']`
+
+### Step 2: Create a Listener Class
+This class is what your code event listener will use. The class would look something like this:
+```php
+<?php
+
+namespace Vendor\Addon\Listener;
+
+use Vendor\Addon\Duel\Algorithms\CheatAlgorithm;
+
+class Listener
+{
+    public static function algorithms(array &$algorithms): void
+    {
+        $algorithms[] = new CheatAlgorithm();
+    }
+}
+```
+
+### Step 3: Create the code event listener
+This is done in the admin control panel.
+
+The areas that are required are:
+- Listen to event: `sylphian_userpets_duel_algorithms`
+- Execute callback: `Vendor\Addon\Listener\Listener`::`algorithms`
+- Add-on: `Vendor/Addon`
